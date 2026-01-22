@@ -1,0 +1,314 @@
+Full-Stack Student Management System (POLYREPO)
+
+Node.js + React | TypeScript | MySQL
+
+🎯 Goal
+
+Build a production-ready, intermediate-level Student Management System using a polyrepo architecture, where the frontend and backend are completely separate projects, independently buildable and deployable.
+
+The system must reflect real-world standards:
+
+clean architecture
+
+strict relational integrity
+
+predictable REST APIs
+
+production-safe database design
+
+modern admin UI
+
+Target database: Hostinger-hosted MySQL.
+
+🧱 Architecture (MANDATORY)
+🔹 Polyrepo Structure
+
+Frontend Repository
+React application only (no backend code, no shared runtime)
+
+Backend Repository
+Node.js API server only (no frontend assets)
+
+Communication strictly via HTTP REST APIs
+
+CORS must be enabled and configurable
+
+No shared build system, no monorepo assumptions
+
+🧰 Tech Stack
+Frontend
+
+React + Vite
+
+TypeScript (strict)
+
+Tailwind CSS + shadcn/ui
+
+TanStack Query (React Query)
+
+Recharts or Chart.js
+
+XLSX library for Excel exports
+
+Backend
+
+Node.js
+
+Express or Fastify
+
+TypeScript
+
+MySQL (Hostinger compatible)
+
+ORM: Prisma or TypeORM
+
+RESTful APIs
+
+🗄️ Database Design (Critical)
+
+MySQL only
+
+Proper relational schema
+
+Foreign keys wherever logically applicable
+
+Referential integrity enforced at DB level
+
+Indexes for common filters
+
+Monetary values → DECIMAL
+
+Dates → DATE / DATETIME
+
+Entity Creation Order (Must Be Enforced)
+
+Programs → Batches → Students → Attendance / Assessments / Payments
+
+APIs must validate FK existence before inserts/updates.
+
+🧩 Core Modules
+1️⃣ Dashboard
+
+Aggregated insights from real DB queries:
+
+total students
+
+active / completed / dropped
+
+attendance %
+
+fees agreed / collected / pending
+
+batch & program distribution
+
+upcoming batch milestones
+
+Dashboard API routes must remain stable.
+
+2️⃣ Students
+
+CRUD operations
+
+Assign city, program, batch
+
+Status: active / completed / dropped
+
+Student profile must include:
+
+attendance summary
+
+assessment summary
+
+payment history
+
+Excel export supported.
+
+3️⃣ Attendance (Daily, Batch-based)
+
+One record per student per batch per day
+
+UNIQUE(student_id, batch_id, date)
+
+Status: present / absent
+
+Analytics:
+
+per student
+
+per batch
+
+per program
+
+Excel export by batch/date range.
+
+4️⃣ Assessments
+
+Batch-based assessments
+
+Multiple assessments per batch & student
+
+Numeric marks only
+
+Schema must support:
+
+assessment_id
+
+batch_id (FK)
+
+student_id (FK)
+
+marks / max_marks
+
+assessment_date
+
+Views:
+
+student performance
+
+batch averages
+
+Excel export required.
+
+5️⃣ Payments & Fees (Flexible by Design)
+
+Support real-world scenarios:
+
+one-time fees
+
+installments
+
+partial payments
+
+discounts / adjustments
+
+Rules:
+
+total agreed fee per student
+
+multiple payment records
+
+pending amount computed, not stored blindly
+
+Exports by student, batch, and date range.
+
+🧾 Master Tables
+
+Programs (name, duration, base_fee)
+
+Batches (program_id, dates, capacity)
+
+Cities (name, optional state)
+
+🔄 API Design Rules
+
+RESTful endpoints
+
+Separate route groups:
+
+students
+
+attendance
+
+assessments
+
+payments
+
+dashboard
+
+masters
+
+DTOs + validation
+
+FK validation before writes
+
+Error Handling (Mandatory)
+
+Centralized error handler
+
+Map DB errors to HTTP:
+
+FK violation → 400
+
+Duplicate → 409
+
+Missing record → 404
+
+Never expose raw SQL errors
+
+📤 Excel Export
+
+Supported for:
+
+Students
+
+Attendance
+
+Assessments
+
+Payments
+
+Exports must respect filters:
+
+date
+
+batch
+
+program
+
+🎨 UI Expectations
+
+Admin dashboard layout
+
+Sidebar navigation
+
+Desktop-first responsive design
+
+Loading & empty states
+
+Charts must convey real meaning
+
+🌱 Seeding
+
+Optional seed scripts for:
+
+Programs
+
+Cities
+
+Seed order must respect FK dependencies
+
+Development-only, never auto-run in production
+
+🚫 Explicit Exclusions
+
+❌ No authentication
+
+❌ No Excel import
+
+❌ No mock data
+
+❌ No backendless shortcuts
+
+📦 Final Output Expectations
+
+Provide:
+
+MySQL schema with FKs & indexes
+
+Backend project structure
+
+Frontend project structure
+
+Sample API implementations
+
+Key UI screens
+
+Clear explanation of:
+
+relationships
+
+data flow
+
+constraints
+
+design decisions
