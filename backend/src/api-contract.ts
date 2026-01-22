@@ -8,7 +8,7 @@ import {
   insertBatchSchema, batches,
   insertCitySchema, cities,
   insertStudentAssessmentSchema, studentAssessments
-} from './schema';
+} from "./db/schema";
 
 // Shared Error Schemas
 export const errorSchemas = {

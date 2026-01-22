@@ -1,6 +1,6 @@
 import { drizzle } from "drizzle-orm/mysql2";
 import mysql from "mysql2/promise";
-import * as schema from "@shared/schema";
+import * as schema from "./schema";
 
 // Configuration for MySQL connection
 // Uses environment variables with defaults or throws if critical ones are missing

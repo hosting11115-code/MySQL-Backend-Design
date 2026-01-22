@@ -1,7 +1,7 @@
 import type { Express } from "express";
 import type { Server } from "http";
-import { storage } from "./storage";
-import { api } from "@shared/routes";
+import { storage } from "../storage";
+import { api } from "../api-contract";
 import { z } from "zod";
 
 export async function registerRoutes(
@@ -55,7 +55,6 @@ export async function registerRoutes(
       const entry = await storage.markAttendance(input);
       res.status(201).json(entry);
     } catch (err) {
-      // Handle unique constraint violation manually or via generic error handler
       res.status(400).json({ message: "Error marking attendance" });
     }
   });

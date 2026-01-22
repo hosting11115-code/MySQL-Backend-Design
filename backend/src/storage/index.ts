@@ -1,5 +1,5 @@
 import { 
-  users, students, attendance, assessments, studentAssessments, payments,
+  students, attendance, assessments, studentAssessments, payments,
   programs, batches, cities,
   type Student, type InsertStudent,
   type Attendance, type InsertAttendance,
@@ -9,8 +9,8 @@ import {
   type Program, type InsertProgram,
   type Batch, type InsertBatch,
   type City, type InsertCity
-} from "@shared/schema";
-import { db } from "./db";
+} from "../db/schema";
+import { db } from "../db/connection";
 import { eq, and, desc, sql } from "drizzle-orm";
 
 export interface IStorage {
@@ -54,50 +54,6 @@ export interface IStorage {
 export class DatabaseStorage implements IStorage {
   // Students
   async getStudents(filters?: { programId?: number; batchId?: number; status?: string; search?: string }) {
-    let query = db.select({
-      id: students.id,
-      name: students.name,
-      email: students.email,
-      phone: students.phone,
-      cityId: students.cityId,
-      programId: students.programId,
-      batchId: students.batchId,
-      status: students.status,
-      joinedAt: students.joinedAt,
-      program: programs,
-      batch: batches
-    })
-    .from(students)
-    .innerJoin(programs, eq(students.programId, programs.id))
-    .innerJoin(batches, eq(students.batchId, batches.id));
-
-    const conditions = [];
-    if (filters?.programId) conditions.push(eq(students.programId, filters.programId));
-    if (filters?.batchId) conditions.push(eq(students.batchId, filters.batchId));
-    if (filters?.status) conditions.push(eq(students.status, filters.status));
-    // Simple search implementation
-    if (filters?.search) {
-      // In MySQL we might use LIKE
-      // conditions.push(sql`${students.name} LIKE ${`%${filters.search}%`}`); 
-    }
-
-    if (conditions.length > 0) {
-      // @ts-ignore
-      query = query.where(and(...conditions));
-    }
-
-    const result = await query;
-    // Map result to match expected type structure if needed, but innerJoin returns object with table keys usually
-    // Drizzle innerJoin returns { students: ..., programs: ..., batches: ... }
-    // We need to reshape it
-    return result.map(row => ({
-      ...row.id, // wait, row is { students: ..., program: ..., batch: ... } if we used table objects in select
-      // Let's fix the select to be standard
-      ...row, // actually row will be { ...studentsFields, program: ..., batch: ... } because we selected fields explicitly?
-      // No, let's use the standard drizzle query builder pattern for clarity
-    })) as any; 
-    
-    // Better implementation using query builder with `with` if possible, or just raw formatting
     const raw = await db.query.students.findMany({
       where: (t, { eq, and, like }) => {
         const conds = [];
@@ -112,7 +68,7 @@ export class DatabaseStorage implements IStorage {
         batch: true
       }
     });
-    return raw;
+    return raw as any;
   }
 
   async getStudent(id: number) {
@@ -127,12 +83,11 @@ export class DatabaseStorage implements IStorage {
           }
         }
       }
-    });
+    }) as any;
   }
 
   async createStudent(student: InsertStudent) {
     const [result] = await db.insert(students).values(student).$returningId();
-    // In MySQL, $returningId() returns [{ id: number }]
     const saved = await this.getStudent(result.id);
     return saved!;
   }
@@ -154,13 +109,13 @@ export class DatabaseStorage implements IStorage {
       where: (t, { eq, and }) => {
         const conds = [];
         if (batchId) conds.push(eq(t.batchId, batchId));
-        if (date) conds.push(eq(t.date, new Date(date))); // Verify date type handling
+        if (date) conds.push(eq(t.date, new Date(date)));
         return and(...conds);
       },
       with: {
         student: true
       }
-    });
+    }) as any;
   }
 
   // Assessments
@@ -194,13 +149,12 @@ export class DatabaseStorage implements IStorage {
       where: (t, { eq, and, gte, lte }) => {
         const conds = [];
         if (filters?.studentId) conds.push(eq(t.studentId, filters.studentId));
-        // Add date filters if needed
         return and(...conds);
       },
       with: {
         student: true
       }
-    });
+    }) as any;
   }
 
   // Master Data
@@ -238,16 +192,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getDashboardStats() {
-    // These should be real aggregations
-    // For now, doing simple counts to avoid complex raw sql in this environment without verifying
     const allStudents = await db.select().from(students);
     const activeStudents = allStudents.filter(s => s.status === 'Active');
     const allPayments = await db.select().from(payments);
     
-    // Calculate revenue
     const totalRevenue = allPayments.reduce((acc, curr) => acc + Number(curr.amount), 0);
     
-    // Attendance percentage (simplified)
     const allAttendance = await db.select().from(attendance);
     const presentCount = allAttendance.filter(a => a.status === 'Present').length;
     const attendancePercentage = allAttendance.length > 0 ? (presentCount / allAttendance.length) * 100 : 0;
@@ -257,7 +207,7 @@ export class DatabaseStorage implements IStorage {
       activeStudents: activeStudents.length,
       attendancePercentage,
       totalRevenue,
-      pendingFees: 0 // Would require complex calculation based on agreed fees
+      pendingFees: 0
     };
   }
 }
