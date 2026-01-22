@@ -1,5 +1,5 @@
-import { db, poolConnection } from "../server/db";
-import { programs, batches, cities, students, attendance, assessments } from "@shared/schema";
+import { db, poolConnection } from "../db/connection";
+import { programs, batches, cities, students, attendance, assessments } from "../db/schema";
 import { format, addDays, subDays } from "date-fns";
 
 async function seed() {
